@@ -16,7 +16,7 @@
  * - por quadro: 1 fundo + 2 fios d'água + 1 camada + peça, sombra, blocos animados e efeitos.
  */
 import { COLUNAS, LINHAS, type Forma, type Poco, type Posicao } from '../logica/tipos';
-import { desenharBloco, limparSpritesBlocos } from './blocos';
+import { desenharBloco, limparSpritesBlocos, spriteBloco } from './blocos';
 import { Efeitos, FundoAgua, SpritesAgua } from './agua';
 
 /** Um passo da corrente, como o estado da partida descreve. */
@@ -300,7 +300,8 @@ export class DesenhoPoco {
         ctx.globalAlpha = Math.min(1, encolhe * 1.4);
         for (let c = 0; c < COLUNAS; c++) {
           const b = linha[c];
-          if (b) desenharBloco(ctx, b.forma, c * cel + desloc, y + desloc, lado);
+          // Sprite do tamanho da célula, reduzido no drawImage (não cria sprite por tamanho).
+          if (b) ctx.drawImage(spriteBloco(b.forma, cel), c * cel + desloc, y + desloc, lado, lado);
         }
         ctx.globalAlpha = 1;
       }

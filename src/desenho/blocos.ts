@@ -13,6 +13,8 @@ import { ESTILO_FORMAS, type EstiloForma } from './paleta';
 export type Variante = 'normal' | 'sombra';
 
 const cache = new Map<string, HTMLCanvasElement>();
+/** Teto do cache: protege a memória de canvas (Safari do iPhone) se algum chamador variar o tamanho. */
+const MAX_SPRITES = 120;
 
 /** Apaga os sprites guardados (chamar quando o tamanho das células mudar muito). */
 export function limparSpritesBlocos(): void {
@@ -36,6 +38,7 @@ export function spriteBloco(forma: Forma, tamanho: number, variante: Variante = 
       if (variante === 'sombra') pintarSombra(ctx, ESTILO_FORMAS[forma], lado);
       else pintarBloco(ctx, ESTILO_FORMAS[forma], lado);
     }
+    if (cache.size >= MAX_SPRITES) cache.clear();
     cache.set(chave, sprite);
   }
   return sprite;
