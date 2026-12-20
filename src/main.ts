@@ -7,6 +7,7 @@
  * - ao voltar de qualquer pausa o tempo acumulado é descartado.
  */
 import './layout.css';
+import { instalarCelular } from './celular';
 import { DesenhoPoco } from './desenho/canvas';
 import { Teclado } from './entrada/teclado';
 import { Fluxo, instalarPausaAutomatica } from './fluxo';
@@ -34,6 +35,14 @@ const desenho = new DesenhoPoco(canvas);
 const fluxo = new Fluxo();
 let partida: Partida = criarPartida({ msPorPassoCorrente: MS_POR_PASSO_CORRENTE });
 
+// Celular e som (issue #5): botões de toque, pausar/mudo na tela, tecla M, efeitos sonoros e layout.
+const celular = instalarCelular({
+  fluxo,
+  aplicar: (comando) => {
+    if (fluxo.jogando) partida.aplicar(comando);
+  },
+});
+
 /** Começa uma partida nova (as telas chamam isto pelos botões, via fluxo.novaPartida()). */
 export function novaPartida(): void {
   fluxo.novaPartida();
@@ -41,6 +50,7 @@ export function novaPartida(): void {
 
 fluxo.aoNovaPartida(() => {
   partida = criarPartida({ msPorPassoCorrente: MS_POR_PASSO_CORRENTE });
+  desenho.reiniciar();
   ultimoQuadro = null;
 });
 
@@ -50,12 +60,17 @@ fluxo.aoMudar(() => {
   teclado.soltarTudo();
 });
 
-const teclado = new Teclado(window, (comando) => {
-  if (fluxo.jogando) partida.aplicar(comando);
-});
+const teclado = new Teclado(
+  window,
+  (comando) => {
+    if (fluxo.jogando) partida.aplicar(comando);
+  },
+  { jogando: () => fluxo.jogando, alternarPausa: () => fluxo.alternarPausa() },
+);
 
 /** Repassa os eventos da partida a quem reage a eles (som, telas, efeitos). */
 function tratarEventos(eventos: Evento[]): void {
+  celular.tratarEventos(eventos);
   for (const evento of eventos) {
     if (evento.tipo === 'fim') {
       const { pontos, nivel, linhas } = partida.estado();
@@ -80,11 +95,13 @@ function quadro(agora: number): void {
   ultimoQuadro = agora;
   if (fluxo.jogando) {
     teclado.atualizar(dt);
+    celular.atualizar(dt);
     partida.avancar(dt);
   }
   tratarEventos(partida.eventos());
   const estado = partida.estado();
-  desenho.desenhar(estado);
+  celular.acompanharEstado(estado);
+  desenho.desenhar(estado, agora);
   atualizarPlacar(estado.pontos, estado.nivel, estado.linhas);
   requestAnimationFrame(quadro);
 }
