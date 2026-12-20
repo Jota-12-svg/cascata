@@ -14,9 +14,10 @@ import { Fluxo, instalarPausaAutomatica } from './fluxo';
 import { montarTelas } from './telas/telas';
 import { montarLegendaTeclas } from './telas/legenda';
 import { criarPartida, type Evento, type Partida } from './logica/partida';
+import { TEMPOS_CORRENTE_TELA } from './logica/cascata';
 
-/** Duração de cada passo da corrente na tela (limpezas e quedas da cascata), em ms. */
-const MS_POR_PASSO_CORRENTE = 90;
+/** Duração de cada passo da corrente na tela: a limpeza demora o bastante para ser vista, a queda escorre. */
+const MS_POR_PASSO_CORRENTE = TEMPOS_CORRENTE_TELA;
 /** Maior intervalo entre quadros que a lógica aceita de uma vez. */
 const MAX_DT = 100;
 

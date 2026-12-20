@@ -9,7 +9,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "logica": "vite build --ssr src/logica/index.ts --outDir dist-logica --emptyOutDir"
   },
   "devDependencies": {
     "typescript": "^7.1.2",
