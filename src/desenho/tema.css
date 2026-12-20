@@ -111,6 +111,25 @@ body {
   border-color: var(--agua-clara);
 }
 
+/* Poço: moldura de pedra molhada e um brilho de água em volta (não muda o tamanho). */
+#poco {
+  border-radius: 6px;
+  box-shadow:
+    0 0 0 1px var(--borda),
+    0 0 0 4px rgba(4, 31, 42, 0.92),
+    0 0 0 5px rgba(143, 240, 228, 0.16),
+    0 0 28px rgba(47, 211, 198, 0.16),
+    var(--sombra);
+}
+
+/* Prévias (próximas e reserva): cada peça numa "poça" própria; vazia, a poça continua lá. */
+.previa-peca {
+  display: block;
+  background: radial-gradient(120% 90% at 50% 20%, rgba(14, 124, 132, 0.22) 0%, rgba(4, 31, 42, 0.55) 75%);
+  border: 1px solid rgba(29, 107, 117, 0.6);
+  border-radius: var(--raio-pequeno);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cascata-titulo {
     filter: none;
