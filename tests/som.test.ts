@@ -155,6 +155,8 @@ describe('tocador', () => {
     const eventos: Evento[] = [
       { tipo: 'moveu', direcao: -1 },
       { tipo: 'girou', sentido: 1 },
+      { tipo: 'guardou', forma: 'T' },
+      { tipo: 'quedaInstantanea', linhas: 12 },
       { tipo: 'assentou', celulas: [] },
       limpou(1, 1),
       limpou(2, 2),

@@ -8,12 +8,10 @@
  * - A repetição anda pelo `atualizar(ms)` do laço do jogo, então para sozinha na pausa.
  */
 import type { Comando } from '../logica/partida';
+import { ATRASO_REPETICAO, INTERVALO_ACELERAR, INTERVALO_REPETICAO } from './teclado';
 
-/** Mesmos tempos do teclado: atraso antes de repetir e intervalo da repetição, em ms. */
-export const ATRASO_REPETICAO = 170;
-export const INTERVALO_REPETICAO = 50;
-/** Intervalo da descida enquanto "Acelerar" está apertado, em ms. */
-export const INTERVALO_ACELERAR = 50;
+/** Os mesmos tempos do teclado (atraso antes de repetir, repetição e descida acelerada, em ms). */
+export { ATRASO_REPETICAO, INTERVALO_ACELERAR, INTERVALO_REPETICAO };
 
 export interface DefinicaoBotao {
   comando: Comando;

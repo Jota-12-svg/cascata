@@ -3,8 +3,8 @@
  * reserva, placar e botões caibam na tela sem rolagem, no computador e no celular em pé.
  *
  * O CSS (`layout.css`) decide a disposição (colunas laterais, barra de botões) e publica no
- * #jogo as variáveis `--lateral` (largura de uma coluna lateral) e `--colunas-laterais`
- * (quantas há ao lado do poço). Aqui se mede o espaço do #app que a barra de botões deixa
+ * #jogo a variável `--colunas-laterais` (quantas colunas há ao lado do poço); a largura de
+ * uma coluna lateral (`--lateral`) é medida no #painel-info. Aqui se mede o espaço do #app que a barra de botões deixa
  * livre e se grava `--celula` em pixels inteiros, para a grade do poço ficar nítida. O #jogo
  * tem o tamanho do conteúdo, então medir o #app (e não o #jogo) não cria ciclo.
  */
@@ -37,9 +37,17 @@ function px(valor: string): number {
 }
 
 /** Mede o espaço livre para o #jogo dentro do #app, descontando a barra de botões se visível. */
-export function medirEspaco(app: HTMLElement, jogo: HTMLElement, controles: HTMLElement | null): EspacoDoJogo {
+export function medirEspaco(
+  app: HTMLElement,
+  jogo: HTMLElement,
+  controles: HTMLElement | null,
+  colunaLateral: HTMLElement | null,
+): EspacoDoJogo {
   const ea = getComputedStyle(app);
   const ej = getComputedStyle(jogo);
+  // A largura da coluna lateral é medida no elemento, porque o getComputedStyle devolve
+  // --lateral como texto ("clamp(…)"), sem resolver. Ela não depende de --celula: sem ciclo.
+  const lateral = colunaLateral ? colunaLateral.getBoundingClientRect().width : 0;
   let largura = app.clientWidth - px(ea.paddingLeft) - px(ea.paddingRight);
   let altura = app.clientHeight - px(ea.paddingTop) - px(ea.paddingBottom);
   if (controles && getComputedStyle(controles).display !== 'none') {
@@ -51,7 +59,7 @@ export function medirEspaco(app: HTMLElement, jogo: HTMLElement, controles: HTML
   return {
     largura,
     altura,
-    lateral: px(ej.getPropertyValue('--lateral')),
+    lateral,
     colunasLaterais: px(ej.getPropertyValue('--colunas-laterais')),
     vao: px(ej.columnGap),
   };
@@ -61,10 +69,15 @@ export function medirEspaco(app: HTMLElement, jogo: HTMLElement, controles: HTML
  * Atualiza `--celula` no #app a cada mudança de tamanho (janela, rotação, barra do navegador
  * do celular). Devolve a função que desinstala.
  */
-export function instalarLayout(app: HTMLElement, jogo: HTMLElement, controles: HTMLElement | null): () => void {
+export function instalarLayout(
+  app: HTMLElement,
+  jogo: HTMLElement,
+  controles: HTMLElement | null,
+  colunaLateral: HTMLElement | null,
+): () => void {
   let ultima = -1;
   const atualizar = () => {
-    const celula = tamanhoDaCelula(medirEspaco(app, jogo, controles));
+    const celula = tamanhoDaCelula(medirEspaco(app, jogo, controles, colunaLateral));
     if (celula === ultima) return;
     ultima = celula;
     app.style.setProperty('--celula', `${celula}px`);
@@ -76,6 +89,7 @@ export function instalarLayout(app: HTMLElement, jogo: HTMLElement, controles: H
     const observador = new ResizeObserver(atualizar);
     observador.observe(app);
     if (controles) observador.observe(controles);
+    if (colunaLateral) observador.observe(colunaLateral);
     desfazer.push(() => observador.disconnect());
   }
   // A troca de disposição (media query) pode mudar --lateral sem mudar o tamanho do #app.

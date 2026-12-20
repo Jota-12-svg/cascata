@@ -149,6 +149,12 @@ export class Som {
       case 'girou':
         this.tocar(E.GIRAR);
         break;
+      case 'guardou':
+        this.tocar(E.GUARDAR);
+        break;
+      case 'quedaInstantanea':
+        this.tocar(E.QUEDA_INSTANTANEA);
+        break;
       case 'assentou':
         this.tocar(E.ASSENTAR);
         break;

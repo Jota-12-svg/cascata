@@ -88,7 +88,7 @@ export function instalarCelular({ fluxo, aplicar, doc = document }: OpcoesCelula
   }
 
   const toque = controles ? new Toque(controles, aplicar) : null;
-  if (app && jogo) instalarLayout(app, jogo, controles);
+  if (app && jogo) instalarLayout(app, jogo, controles, doc.getElementById('painel-info'));
 
   fluxo.aoMudar((tela) => {
     doc.body.dataset.tela = tela;
