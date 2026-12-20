@@ -51,7 +51,7 @@
 
 html,
 body {
-  background: radial-gradient(120% 80% at 50% 0%, var(--fundo-2) 0%, var(--fundo) 70%) fixed,
+  background: radial-gradient(120% 80% at 50% 0%, var(--fundo-2) 0%, var(--fundo) 70%),
     var(--fundo);
   color: var(--texto);
   font-family: var(--fonte-texto);
@@ -112,6 +112,14 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .cascata-titulo {
+    filter: none;
+  }
+}
+
+/* Safari do iPhone: texto em degradê (background-clip) com filter pode sumir ou borrar;
+   lá o título fica sem o brilho. (-webkit-touch-callout só existe no iOS.) */
+@supports (-webkit-touch-callout: none) {
   .cascata-titulo {
     filter: none;
   }
