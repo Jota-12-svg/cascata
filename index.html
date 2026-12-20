@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="Cascata: peças caem no poço, linhas completas somem e o que fica solto despenca em cascata." />
+    <title>Cascata</title>
+  </head>
+  <body>
+    <div id="app">
+      <main id="jogo">
+        <section id="painel-reserva" aria-label="Reserva"></section>
+        <section id="painel-poco" aria-label="Poço">
+          <canvas id="poco"></canvas>
+        </section>
+        <section id="painel-info" aria-label="Próximas e placar">
+          <div id="proximas"></div>
+          <dl id="placar">
+            <dt>Pontos</dt><dd id="pontos">0</dd>
+            <dt>Nível</dt><dd id="nivel">1</dd>
+            <dt>Linhas</dt><dd id="linhas">0</dd>
+          </dl>
+        </section>
+      </main>
+      <nav id="controles" aria-label="Controles de toque"></nav>
+      <div id="telas"></div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

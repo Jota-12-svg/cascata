@@ -1,0 +1,63 @@
+/* Layout mínimo do esqueleto (issue #1). Dono a partir daqui: issue #5 (Celular G1). */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #03161c;
+  color: #d8f6f2;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+#app {
+  position: relative;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+#jogo {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(70px, 1fr) auto minmax(90px, 1fr);
+  gap: 12px;
+  padding: 12px;
+  align-items: start;
+}
+
+#painel-poco {
+  height: 100%;
+  aspect-ratio: 1 / 2;
+  max-width: 100%;
+}
+
+#poco {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#placar {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 4px 10px;
+  margin: 0;
+}
+
+#placar dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+#telas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}

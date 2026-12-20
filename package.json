@@ -1,0 +1,19 @@
+{
+  "name": "cascata",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Cascata: jogo casual de blocos caindo, com cascatas e correntes.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  }
+}

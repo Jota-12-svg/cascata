@@ -1,0 +1,92 @@
+/**
+ * Laço do navegador: liga a lógica (src/logica), o desenho, a entrada e as telas.
+ *
+ * Regras do laço:
+ * - a partida só avança quando o fluxo está em 'jogando';
+ * - o tempo de cada quadro é limitado (um quadro atrasado nunca vira um salto de segundos);
+ * - ao voltar de qualquer pausa o tempo acumulado é descartado.
+ */
+import './layout.css';
+import { DesenhoPoco } from './desenho/canvas';
+import { Teclado } from './entrada/teclado';
+import { Fluxo } from './fluxo';
+import { criarPartida, type Evento, type Partida } from './logica/partida';
+
+/** Duração de cada passo da corrente na tela (limpezas e quedas da cascata), em ms. */
+const MS_POR_PASSO_CORRENTE = 90;
+/** Maior intervalo entre quadros que a lógica aceita de uma vez. */
+const MAX_DT = 100;
+
+function elemento<T extends HTMLElement>(id: string): T {
+  const el = document.getElementById(id);
+  if (!el) throw new Error(`Elemento #${id} não encontrado.`);
+  return el as T;
+}
+
+const canvas = elemento<HTMLCanvasElement>('poco');
+const pontosEl = elemento('pontos');
+const nivelEl = elemento('nivel');
+const linhasEl = elemento('linhas');
+
+const desenho = new DesenhoPoco(canvas);
+const fluxo = new Fluxo();
+let partida: Partida = criarPartida({ msPorPassoCorrente: MS_POR_PASSO_CORRENTE });
+
+/** Começa uma partida nova (as telas chamam isto pelos botões, via fluxo.novaPartida()). */
+export function novaPartida(): void {
+  fluxo.novaPartida();
+}
+
+fluxo.aoNovaPartida(() => {
+  partida = criarPartida({ msPorPassoCorrente: MS_POR_PASSO_CORRENTE });
+  ultimoQuadro = null;
+});
+
+fluxo.aoMudar(() => {
+  // Qualquer troca de tela zera o relógio do quadro: voltar da pausa não traz tempo acumulado.
+  ultimoQuadro = null;
+  teclado.soltarTudo();
+});
+
+const teclado = new Teclado(window, (comando) => {
+  if (fluxo.jogando) partida.aplicar(comando);
+});
+
+/** Repassa os eventos da partida a quem reage a eles (som, telas, efeitos). */
+function tratarEventos(eventos: Evento[]): void {
+  for (const evento of eventos) {
+    if (evento.tipo === 'fim') {
+      const { pontos, nivel, linhas } = partida.estado();
+      fluxo.terminarPartida({ pontos, nivel, linhas });
+    }
+  }
+}
+
+let ultimoTexto = '';
+function atualizarPlacar(pontos: number, nivel: number, linhas: number): void {
+  const texto = `${pontos}|${nivel}|${linhas}`;
+  if (texto === ultimoTexto) return;
+  ultimoTexto = texto;
+  pontosEl.textContent = String(pontos);
+  nivelEl.textContent = String(nivel);
+  linhasEl.textContent = String(linhas);
+}
+
+let ultimoQuadro: number | null = null;
+function quadro(agora: number): void {
+  const dt = ultimoQuadro === null ? 0 : Math.min(Math.max(agora - ultimoQuadro, 0), MAX_DT);
+  ultimoQuadro = agora;
+  if (fluxo.jogando) {
+    teclado.atualizar(dt);
+    partida.avancar(dt);
+  }
+  tratarEventos(partida.eventos());
+  const estado = partida.estado();
+  desenho.desenhar(estado);
+  atualizarPlacar(estado.pontos, estado.nivel, estado.linhas);
+  requestAnimationFrame(quadro);
+}
+
+// ESQUELETO: sem as telas (issue #4), a partida começa direto. O issue #4 troca isto pela tela de início.
+fluxo.novaPartida();
+requestAnimationFrame(quadro);
