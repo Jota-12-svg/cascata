@@ -11,6 +11,7 @@ import { DesenhoPoco } from './desenho/canvas';
 import { Teclado } from './entrada/teclado';
 import { Fluxo, instalarPausaAutomatica } from './fluxo';
 import { montarTelas } from './telas/telas';
+import { montarLegendaTeclas } from './telas/legenda';
 import { criarPartida, type Evento, type Partida } from './logica/partida';
 
 /** Duração de cada passo da corrente na tela (limpezas e quedas da cascata), em ms. */
@@ -90,5 +91,6 @@ function quadro(agora: number): void {
 
 // Telas (issue #4): o jogo abre no Início. A pausa automática pausa ao perder o foco ou ocultar a aba.
 montarTelas({ raiz: elemento('telas'), fluxo });
+montarLegendaTeclas(elemento('painel-reserva'));
 instalarPausaAutomatica(fluxo, window, document);
 requestAnimationFrame(quadro);
