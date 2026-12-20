@@ -187,15 +187,15 @@ describe('tocador', () => {
   describe('ativação do usuário', () => {
     afterEach(() => vi.unstubAllGlobals());
 
-    it('não cria o áudio fora de um gesto (toque ainda no pointerdown): sem aviso no console', () => {
+    it('não cria o áudio antes da primeira interação com a página: sem aviso no console', () => {
       const { ctx, criados } = contextoFalso();
       let criacoes = 0;
       const som = new Som({ armazenamento: memoria(), criarContexto: () => (criacoes++, ctx as unknown as AudioContext) });
-      vi.stubGlobal('navigator', { userActivation: { isActive: false } });
+      vi.stubGlobal('navigator', { userActivation: { hasBeenActive: false } });
       som.destravar();
       expect(criacoes).toBe(0);
       expect(criados).toEqual([]);
-      vi.stubGlobal('navigator', { userActivation: { isActive: true } });
+      vi.stubGlobal('navigator', { userActivation: { hasBeenActive: true } });
       som.destravar();
       expect(criacoes).toBe(1);
     });

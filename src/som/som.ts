@@ -232,14 +232,15 @@ export class Som {
   }
 
   /**
-   * No toque, o `pointerdown` ainda não conta como gesto (só o `pointerup`/`touchend`); criar
-   * ou retomar o áudio nele faz o Chrome avisar no console. Onde o navegador informa a
-   * ativação, só seguimos com ela; nos outros, tentamos sempre.
+   * Criar ou retomar o áudio antes de qualquer interação com a página faz o Chrome avisar no
+   * console (no toque, o primeiro `pointerdown` ainda não conta; o `pointerup` já). Onde o
+   * navegador informa a ativação, esperamos a primeira; depois dela o Chrome libera o áudio.
+   * No Safari, se o evento não for um gesto, o contexto fica suspenso e o próximo toque o retoma.
    */
   private gestoValido(): boolean {
-    const nav = (globalThis as { navigator?: { userActivation?: { isActive: boolean } } }).navigator;
+    const nav = (globalThis as { navigator?: { userActivation?: { hasBeenActive: boolean } } }).navigator;
     const ativacao = nav?.userActivation;
-    return !ativacao || ativacao.isActive;
+    return !ativacao || ativacao.hasBeenActive;
   }
 
   private gota(): void {
