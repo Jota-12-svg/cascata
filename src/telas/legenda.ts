@@ -10,7 +10,7 @@ const TECLAS: readonly (readonly [teclas: string, acao: string])[] = [
   ['<kbd>↑</kbd> <kbd>X</kbd>', 'girar ↻'],
   ['<kbd>Z</kbd>', 'girar ↺'],
   ['<kbd>↓</kbd>', 'acelerar'],
-  ['<kbd>Espaço</kbd>', 'cair de vez'],
+  ['<kbd>Espaço</kbd>', 'queda instantânea'],
   ['<kbd>C</kbd>', 'guardar'],
   ['<kbd>P</kbd>', 'pausar'],
   ['<kbd>M</kbd>', 'som'],

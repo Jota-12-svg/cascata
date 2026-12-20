@@ -354,10 +354,13 @@
   }
 }
 
-/* Dicas de teclado não aparecem em aparelhos de toque. */
-@media (hover: none) and (pointer: coarse) {
+/* Celular (toque ou tela estreita): sem dicas de teclado, e os botões vêm antes das teclas. */
+@media (pointer: coarse), (max-width: 640px) {
   .so-teclado {
     display: none;
+  }
+  .como-computador {
+    order: 1;
   }
 }
 

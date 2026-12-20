@@ -91,7 +91,7 @@ const HTML = /* html */ `
         <li><strong>Nível:</strong> sobe a cada 10 linhas. As peças caem mais rápido e os pontos valem mais.</li>
       </ul>
     </section>
-    <section>
+    <section class="como-computador">
       <h3>No computador</h3>
       <table class="como-teclas">
         <tbody>
@@ -106,10 +106,12 @@ const HTML = /* html */ `
         </tbody>
       </table>
     </section>
-    <section>
+    <section class="como-celular">
       <h3>No celular</h3>
-      <p>Jogue com o celular em pé e use os botões embaixo do poço: mover para os lados, girar,
-      acelerar, queda instantânea, guardar e pausar.</p>
+      <p>Jogue com o celular em pé e use os botões embaixo do poço: <strong>Esquerda</strong> e
+      <strong>Direita</strong> movem, <strong>Girar</strong> gira, <strong>Acelerar</strong> faz descer
+      mais rápido, <strong>Queda</strong> faz a queda instantânea e <strong>Guardar</strong> usa a
+      reserva. O botão de pausa fica no alto, ao lado do som.</p>
     </section>
     <section>
       <h3>Pontos</h3>
