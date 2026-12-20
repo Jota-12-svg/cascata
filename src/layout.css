@@ -122,6 +122,9 @@ body {
   flex-direction: column;
   align-items: flex-start;
   gap: 6px;
+  /* As prévias tomam a largura do container: limitar pela célula as mantém proporcionais ao
+     poço (em tela baixa, prévias largas empurravam o placar para fora). */
+  width: min(100%, calc(var(--celula) * 5));
 }
 
 #proximas canvas,
@@ -281,6 +284,25 @@ body:not([data-tela='jogando']) #controles {
 
   #controles {
     display: grid;
+  }
+}
+
+/* Tela baixa (celular deitado, janela achatada): placar em linhas de "rótulo valor". */
+@media (max-height: 560px) {
+  #painel-info {
+    gap: 8px;
+  }
+
+  #placar {
+    grid-template-columns: auto 1fr;
+    column-gap: 8px;
+    row-gap: 2px;
+    align-items: baseline;
+  }
+
+  #placar dd {
+    margin: 0;
+    font-size: 1.05rem;
   }
 }
 
