@@ -87,7 +87,7 @@ export class Fluxo {
 
   /** Abre o "Como jogar" a partir do Início ou da Pausa. */
   abrirComoJogar(): void {
-    if (this._tela !== 'inicio' && this._tela !== 'pausa' && this._tela !== 'fim') return;
+    if (this._tela !== 'inicio' && this._tela !== 'pausa') return;
     this._voltarDoComoJogar = this._tela;
     this.irPara('como-jogar');
   }

@@ -1,0 +1,362 @@
+/*
+ * Telas do Cascata (issue #4): Início, Como jogar, Pausa e Fim de jogo, por cima do jogo.
+ * Cores, fontes e botões vêm do tema (src/desenho/tema.css).
+ * Camadas: as telas ficam em z-index 50; o botão de mudo, visível em todas as telas, fica acima.
+ */
+#telas.telas {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+    max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  background: rgba(2, 14, 20, 0.6);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  pointer-events: auto;
+  overscroll-behavior: contain;
+}
+#telas.telas[hidden] {
+  display: none;
+}
+#telas.telas[data-tela='inicio'],
+#telas.telas[data-tela='como-jogar'] {
+  background: radial-gradient(120% 80% at 50% 0%, rgba(6, 44, 56, 0.92) 0%, rgba(3, 22, 31, 0.96) 70%);
+}
+
+.tela {
+  position: relative;
+  width: min(440px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 24px 22px;
+  text-align: center;
+  color: var(--texto);
+  line-height: 1.45;
+}
+.tela[hidden] {
+  display: none;
+}
+.tela:focus {
+  outline: none;
+}
+.tela h2 {
+  margin: 0 0 12px;
+  font-family: var(--fonte-titulo);
+  font-size: 1.7rem;
+  color: var(--agua-clara);
+}
+.tela h3 {
+  margin: 0 0 6px;
+  font-family: var(--fonte-titulo);
+  font-size: 1.05rem;
+  color: var(--agua-clara);
+}
+.tela p {
+  margin: 0 0 12px;
+}
+.tela kbd {
+  display: inline-block;
+  min-width: 1.7em;
+  padding: 1px 6px;
+  border: 1px solid var(--borda);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  background: var(--painel-solido);
+  color: var(--texto);
+  font-family: var(--fonte-texto);
+  font-size: 0.85em;
+  text-align: center;
+}
+
+.tela-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin: 18px 0 6px;
+}
+.tela-acoes .cascata-botao {
+  min-width: 140px;
+  min-height: 48px;
+  padding: 10px 20px;
+  font-size: 1.05rem;
+}
+.tela-acoes .cascata-botao[hidden] {
+  display: none;
+}
+
+.tela-dica {
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+}
+.tela-aviso {
+  color: var(--brilho);
+}
+
+/* ---------- Início ---------- */
+.tela-inicio .cascata-titulo {
+  margin: 4px 0 8px;
+  font-size: clamp(3rem, 14vw, 4.6rem);
+  line-height: 1.05;
+}
+.tela-lema {
+  color: var(--texto-suave);
+  font-size: 1.02rem;
+}
+.tela-convite {
+  color: var(--brilho);
+  font-size: 0.95rem;
+}
+
+/* ---------- Recordes ---------- */
+.tela-recordes {
+  margin: 16px auto 4px;
+  max-width: 300px;
+}
+.recordes {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--fonte-numeros);
+  font-variant-numeric: tabular-nums;
+}
+.recordes td {
+  padding: 5px 8px;
+  border-bottom: 1px solid rgba(29, 107, 117, 0.45);
+}
+.recordes td:first-child {
+  width: 3em;
+  color: var(--texto-suave);
+  text-align: left;
+}
+.recordes td:nth-child(2) {
+  text-align: left;
+  letter-spacing: 0.12em;
+}
+.recordes td:last-child {
+  text-align: right;
+}
+.recordes tr.recorde-novo td {
+  color: var(--brilho);
+  font-weight: 700;
+}
+.recordes-vazio {
+  color: var(--texto-suave);
+  font-size: 0.92rem;
+}
+
+/* ---------- Pausa ---------- */
+.tela-pausa h2 {
+  font-size: 2rem;
+}
+
+/* ---------- Fim de jogo ---------- */
+.tela-fim h2 {
+  color: var(--perigo);
+}
+.fim-pontos {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.fim-pontos span {
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.fim-pontos strong {
+  font-family: var(--fonte-numeros);
+  font-size: 2.4rem;
+  color: var(--espuma);
+  font-variant-numeric: tabular-nums;
+}
+.fim-detalhe {
+  color: var(--texto-suave);
+}
+.fim-recorde {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 10px;
+  margin: 8px auto 4px;
+  padding: 12px;
+  max-width: 340px;
+  border: 1px solid var(--brilho);
+  border-radius: var(--raio);
+  background: rgba(255, 227, 163, 0.08);
+}
+.fim-recorde[hidden] {
+  display: none;
+}
+.fim-novo {
+  flex-basis: 100%;
+  margin: 0 !important;
+  color: var(--brilho);
+  font-weight: 700;
+}
+.fim-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+  text-align: left;
+}
+.fim-campo input {
+  width: 6.5em;
+  min-height: 46px;
+  padding: 6px 10px;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-pequeno);
+  background: var(--poco);
+  color: var(--espuma);
+  font-family: var(--fonte-numeros);
+  font-size: 1.4rem; /* 16px ou mais: o iPhone não dá zoom ao focar */
+  letter-spacing: 0.2em;
+  text-align: center;
+  text-transform: uppercase;
+}
+.fim-campo input:focus {
+  outline: 2px solid var(--agua-clara);
+  outline-offset: 1px;
+}
+.fim-recorde .cascata-botao {
+  min-height: 46px;
+  padding: 8px 18px;
+  font-size: 1rem;
+}
+.fim-erro {
+  flex-basis: 100%;
+  min-height: 1.2em;
+  margin: 0 !important;
+  color: var(--perigo);
+  font-size: 0.88rem;
+}
+.fim-erro:empty {
+  display: none;
+}
+.fim-salvo {
+  color: var(--brilho);
+  font-weight: 700;
+}
+
+/* ---------- Como jogar ---------- */
+.tela-como-jogar {
+  width: min(860px, 100%);
+  display: grid;
+  grid-template-columns: minmax(180px, 250px) 1fr;
+  grid-template-areas:
+    'titulo titulo'
+    'demo texto'
+    'acoes acoes';
+  gap: 6px 24px;
+  text-align: left;
+}
+.tela-como-jogar h2 {
+  grid-area: titulo;
+}
+.como-demo {
+  grid-area: demo;
+  align-self: start;
+  position: sticky;
+  top: 0;
+}
+.como-demo-poco {
+  display: block;
+  width: 100%;
+  aspect-ratio: 10 / 7;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-pequeno);
+  background: var(--poco);
+  box-shadow: var(--sombra-agua);
+}
+.como-demo-legenda {
+  min-height: 3.2em;
+  margin: 8px 0 0 !important;
+  font-weight: 600;
+  color: var(--espuma);
+}
+.como-demo-legenda[data-etapa='corrente'] {
+  color: var(--brilho);
+}
+.como-texto {
+  grid-area: texto;
+  display: grid;
+  gap: 12px;
+}
+.como-texto section p,
+.como-texto ul {
+  margin: 0;
+  color: var(--texto);
+}
+.como-texto ul {
+  padding-left: 1.1em;
+}
+.como-texto li + li {
+  margin-top: 3px;
+}
+.como-teclas {
+  border-collapse: collapse;
+}
+.como-teclas td {
+  padding: 3px 10px 3px 0;
+  vertical-align: middle;
+}
+.como-teclas td:first-child {
+  white-space: nowrap;
+}
+.tela-como-jogar .tela-acoes {
+  grid-area: acoes;
+  position: sticky;
+  bottom: -24px;
+  margin: 8px -22px -24px;
+  padding: 12px 22px 16px;
+  background: linear-gradient(180deg, rgba(8, 50, 63, 0) 0%, var(--painel-solido) 35%);
+}
+
+/* Celular e telas estreitas: tudo numa coluna, a animação no topo. */
+@media (max-width: 640px) {
+  .tela {
+    padding: 20px 16px;
+  }
+  .tela-como-jogar {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      'titulo'
+      'demo'
+      'texto'
+      'acoes';
+  }
+  .como-demo {
+    position: static;
+    max-width: 300px;
+    width: 100%;
+    justify-self: center;
+  }
+  .como-demo-legenda {
+    text-align: center;
+  }
+  .tela-como-jogar .tela-acoes {
+    margin: 8px -16px -20px;
+    padding: 12px 16px 14px;
+    bottom: -20px;
+  }
+  .tela-acoes .cascata-botao {
+    min-width: 0;
+    flex: 1 1 130px;
+  }
+}
+
+/* Dicas de teclado não aparecem em aparelhos de toque. */
+@media (hover: none) and (pointer: coarse) {
+  .so-teclado {
+    display: none;
+  }
+}
