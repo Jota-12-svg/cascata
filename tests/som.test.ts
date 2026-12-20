@@ -61,6 +61,10 @@ function contextoFalso() {
       ctx.state = 'running';
       return Promise.resolve();
     },
+    suspend() {
+      ctx.state = 'suspended';
+      return Promise.resolve();
+    },
     createGain: () => no('gain'),
     createOscillator: () => no('oscillator'),
     createBiquadFilter: () => no('filter'),
@@ -194,6 +198,39 @@ describe('tocador', () => {
       vi.stubGlobal('navigator', { userActivation: { isActive: true } });
       som.destravar();
       expect(criacoes).toBe(1);
+    });
+  });
+
+  it('o mudo suspende o áudio (libera o aparelho) e o som volta ao desligar o mudo', async () => {
+    const { ctx } = contextoFalso();
+    const som = new Som({ armazenamento: memoria(), criarContexto: () => ctx as unknown as AudioContext });
+    som.destravar();
+    expect(ctx.state).toBe('running');
+    som.alternarMudo();
+    expect(ctx.state).toBe('suspended');
+    som.destravar(); // outro toque na tela, ainda no mudo: continua suspenso
+    expect(ctx.state).toBe('suspended');
+    som.alternarMudo();
+    expect(ctx.state).toBe('running');
+  });
+
+  it('começando no mudo (salvo), o áudio nasce suspenso', () => {
+    const { ctx } = contextoFalso();
+    const som = new Som({ armazenamento: memoria({ [CHAVE_MUDO]: '1' }), criarContexto: () => ctx as unknown as AudioContext });
+    ctx.state = 'running';
+    som.destravar();
+    expect(ctx.state).toBe('suspended');
+  });
+
+  describe('Safari do iPhone', () => {
+    afterEach(() => vi.unstubAllGlobals());
+
+    it("pede a sessão de áudio 'playback' para tocar mesmo com a chave de silencioso", () => {
+      const sessao = { type: 'auto' };
+      vi.stubGlobal('navigator', { audioSession: sessao });
+      const { ctx } = contextoFalso();
+      new Som({ armazenamento: memoria(), criarContexto: () => ctx as unknown as AudioContext }).destravar();
+      expect(sessao.type).toBe('playback');
     });
   });
 

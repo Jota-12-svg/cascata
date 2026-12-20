@@ -42,6 +42,23 @@ function contextoDoNavegador(): AudioContext | null {
   return Construtor ? new Construtor() : null;
 }
 
+/**
+ * Safari do iPhone (Audio Session API): por padrão o Web Audio obedece à chave de
+ * silencioso, e quem testa com ela ligada acha que o jogo não tem som. 'playback' toca mesmo
+ * assim; quem não quer som usa o mudo do jogo, que suspende o áudio. Nos outros navegadores a
+ * API não existe e nada muda.
+ */
+function usarSessaoDeJogo(): void {
+  const nav = (globalThis as { navigator?: { audioSession?: { type: string } } }).navigator;
+  const sessao = nav?.audioSession;
+  if (!sessao) return;
+  try {
+    sessao.type = 'playback';
+  } catch {
+    // Tipo não aceito: fica o padrão do navegador.
+  }
+}
+
 export class Som {
   private ctx: AudioContext | null = null;
   private saida: GainNode | null = null;
@@ -96,6 +113,7 @@ export class Som {
     if (this.semAudio || !this.gestoValido()) return;
     try {
       if (!this.ctx) {
+        usarSessaoDeJogo();
         const ctx = this.criarContexto();
         if (!ctx) {
           this.semAudio = true;
@@ -113,7 +131,11 @@ export class Som {
         vazio.connect(ctx.destination);
         vazio.start(0);
       }
-      if (this.ctx.state !== 'running') void this.ctx.resume().catch(() => undefined);
+      if (this._mudo) {
+        if (this.ctx.state === 'running') void this.ctx.suspend().catch(() => undefined);
+      } else if (this.ctx.state !== 'running') {
+        void this.ctx.resume().catch(() => undefined);
+      }
     } catch {
       this.semAudio = true;
       this.ctx = null;
@@ -227,12 +249,26 @@ export class Som {
     this.tocar(E.CAIR_FRAGMENTO);
   }
 
+  /**
+   * Mudo: volume zero na hora e o contexto suspenso, o que libera o áudio do aparelho (a
+   * música de outro app volta no iPhone). Sem mudo: volume de volta e o contexto retomado (a
+   * troca vem sempre de um gesto, o botão ou a tecla M).
+   */
   private aplicarVolume(): void {
     const { ctx, saida } = this;
     if (!ctx || !saida) return;
-    const alvo = this._mudo ? 0 : VOLUME_GERAL;
-    saida.gain.cancelScheduledValues(ctx.currentTime);
-    saida.gain.setValueAtTime(alvo, ctx.currentTime);
+    try {
+      const alvo = this._mudo ? 0 : VOLUME_GERAL;
+      saida.gain.cancelScheduledValues(ctx.currentTime);
+      saida.gain.setValueAtTime(alvo, ctx.currentTime);
+      if (this._mudo) {
+        if (ctx.state === 'running') void ctx.suspend().catch(() => undefined);
+      } else if (ctx.state !== 'running' && this.gestoValido()) {
+        void ctx.resume().catch(() => undefined);
+      }
+    } catch {
+      // Som é enfeite.
+    }
   }
 
   private bufferDeRuido(ctx: AudioContext): AudioBuffer {
