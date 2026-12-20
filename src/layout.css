@@ -181,6 +181,12 @@ body {
   height: 24px;
 }
 
+/* As telas (Início, Como jogar, Pausa, Fim) começam abaixo dos botões pausar/mudo, que ficam
+   por cima delas: o cartão nunca fica debaixo do mudo. --acoes-fundo vem de src/layout.ts. */
+body #telas.telas {
+  padding-top: max(12px, env(safe-area-inset-top), calc(var(--acoes-fundo, 0px) + 8px));
+}
+
 /* A pausa só existe com partida em andamento. */
 body:not([data-tela='jogando']):not([data-tela='pausa']) #botao-pausa {
   visibility: hidden;

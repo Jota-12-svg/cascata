@@ -93,7 +93,7 @@ export class Som {
    * retoma se o navegador o suspendeu (aba em segundo plano, ligação no iPhone).
    */
   destravar(): void {
-    if (this.semAudio) return;
+    if (this.semAudio || !this.gestoValido()) return;
     try {
       if (!this.ctx) {
         const ctx = this.criarContexto();
@@ -207,6 +207,17 @@ export class Som {
     if (this.elosTocados.has(elo)) return;
     this.elosTocados.add(elo);
     this.tocar(E.limpeza(linhas, elo));
+  }
+
+  /**
+   * No toque, o `pointerdown` ainda não conta como gesto (só o `pointerup`/`touchend`); criar
+   * ou retomar o áudio nele faz o Chrome avisar no console. Onde o navegador informa a
+   * ativação, só seguimos com ela; nos outros, tentamos sempre.
+   */
+  private gestoValido(): boolean {
+    const nav = (globalThis as { navigator?: { userActivation?: { isActive: boolean } } }).navigator;
+    const ativacao = nav?.userActivation;
+    return !ativacao || ativacao.isActive;
   }
 
   private gota(): void {

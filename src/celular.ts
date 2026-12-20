@@ -80,15 +80,16 @@ export function instalarCelular({ fluxo, aplicar, doc = document }: OpcoesCelula
   const jogo = doc.getElementById('jogo');
   const controles = doc.getElementById('controles');
 
+  let acoes: HTMLElement | null = null;
   if (jogo) {
-    const acoes = doc.createElement('div');
+    acoes = doc.createElement('div');
     acoes.id = 'acoes';
     acoes.append(criarBotaoPausa(fluxo, doc), criarBotaoMudo(som, doc));
     jogo.appendChild(acoes);
   }
 
   const toque = controles ? new Toque(controles, aplicar) : null;
-  if (app && jogo) instalarLayout(app, jogo, controles, doc.getElementById('painel-info'));
+  if (app && jogo) instalarLayout(app, jogo, controles, doc.getElementById('painel-info'), acoes);
 
   fluxo.aoMudar((tela) => {
     doc.body.dataset.tela = tela;

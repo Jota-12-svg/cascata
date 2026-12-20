@@ -74,13 +74,26 @@ export function instalarLayout(
   jogo: HTMLElement,
   controles: HTMLElement | null,
   colunaLateral: HTMLElement | null,
+  acoes: HTMLElement | null = null,
 ): () => void {
   let ultima = -1;
+  let ultimoFundo = -1;
+  const raiz = app.ownerDocument.documentElement;
   const atualizar = () => {
     const celula = tamanhoDaCelula(medirEspaco(app, jogo, controles, colunaLateral));
-    if (celula === ultima) return;
-    ultima = celula;
-    app.style.setProperty('--celula', `${celula}px`);
+    if (celula !== ultima) {
+      ultima = celula;
+      app.style.setProperty('--celula', `${celula}px`);
+    }
+    // Onde terminam os botões pausar/mudo: as telas (overlay) começam abaixo disso, para o
+    // mudo, que fica por cima delas, nunca cobrir o cartão.
+    if (acoes) {
+      const fundo = Math.ceil(acoes.getBoundingClientRect().bottom);
+      if (fundo !== ultimoFundo) {
+        ultimoFundo = fundo;
+        raiz.style.setProperty('--acoes-fundo', `${fundo}px`);
+      }
+    }
   };
 
   atualizar();

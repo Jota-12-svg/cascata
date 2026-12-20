@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Evento } from '../src/logica/partida';
 import { ehCampoDeTexto, instalarTeclaMudo } from '../src/som/controles';
 import { frequenciaDoElo, limpeza, type CamadaTom } from '../src/som/efeitos';
@@ -178,6 +178,23 @@ describe('tocador', () => {
     som.tratarEvento(moveu);
     som.tratarEvento(limpou(3, 4));
     expect(criados.length).toBe(base);
+  });
+
+  describe('ativação do usuário', () => {
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('não cria o áudio fora de um gesto (toque ainda no pointerdown): sem aviso no console', () => {
+      const { ctx, criados } = contextoFalso();
+      let criacoes = 0;
+      const som = new Som({ armazenamento: memoria(), criarContexto: () => (criacoes++, ctx as unknown as AudioContext) });
+      vi.stubGlobal('navigator', { userActivation: { isActive: false } });
+      som.destravar();
+      expect(criacoes).toBe(0);
+      expect(criados).toEqual([]);
+      vi.stubGlobal('navigator', { userActivation: { isActive: true } });
+      som.destravar();
+      expect(criacoes).toBe(1);
+    });
   });
 
   it('sem Web Audio no navegador, nada quebra', () => {
