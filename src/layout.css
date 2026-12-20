@@ -1,4 +1,16 @@
-/* Layout mínimo do esqueleto (issue #1). Dono a partir daqui: issue #5 (Celular G1). */
+/*
+ * Layout responsivo do Cascata (issue #5, Celular G1). Só estrutura: posições e tamanhos.
+ * A pele (cores, fontes, bordas) vem de src/desenho/tema.css (issue #6).
+ *
+ * Tudo cabe na tela sem rolagem. O poço é medido em células: src/layout.ts calcula --celula
+ * (px inteiros) a partir do espaço livre, descontando as colunas laterais (--lateral ×
+ * --colunas-laterais) e a barra de botões de toque.
+ *
+ * Disposições:
+ * - computador (paisagem, mouse): reserva | poço | ações + próximas + placar; sem botões de toque;
+ * - celular em pé (ou janela em retrato): poço | coluna lateral, e a barra de botões embaixo;
+ * - celular deitado: poço e colunas à esquerda, botões à direita.
+ */
 *,
 *::before,
 *::after {
@@ -10,58 +22,285 @@ body {
   margin: 0;
   height: 100%;
   overflow: hidden;
-  background: #03161c;
-  color: #d8f6f2;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  overscroll-behavior: none;
+}
+
+body {
+  position: fixed;
+  inset: 0;
 }
 
 #app {
+  --celula: 24px;
+  --vao: 12px;
   position: relative;
+  height: 100vh;
   height: 100dvh;
   display: flex;
   flex-direction: column;
+  gap: var(--vao);
+  padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right))
+    max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
 }
 
+/* ------------------------------------------------------------------ jogo */
+
 #jogo {
-  flex: 1;
-  min-height: 0;
+  --lateral: clamp(120px, 15vw, 200px);
+  --colunas-laterais: 2;
+  /* Centralizado no espaço que sobra; o tamanho vem do conteúdo (o poço manda na altura). */
+  margin: auto;
+  flex: 0 0 auto;
   display: grid;
-  grid-template-columns: minmax(70px, 1fr) auto minmax(90px, 1fr);
-  grid-template-rows: minmax(0, 1fr);
-  gap: 12px;
-  padding: 12px;
-  align-items: start;
+  grid-template-columns: var(--lateral) calc(var(--celula) * 10) var(--lateral);
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    'reserva poco acoes'
+    'reserva poco info';
+  column-gap: var(--vao);
+  row-gap: 10px;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+}
+
+#painel-reserva {
+  grid-area: reserva;
+  align-self: start;
+  min-width: 0;
 }
 
 #painel-poco {
-  position: relative;
-  height: 100%;
-  min-height: 0;
-  aspect-ratio: 1 / 2;
+  grid-area: poco;
+  width: calc(var(--celula) * 10);
+  height: calc(var(--celula) * 20);
 }
 
 #poco {
-  position: absolute;
-  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
 }
 
+#painel-info {
+  grid-area: info;
+  align-self: start;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Rótulos dos painéis (os containers só têm aria-label). */
+#painel-reserva::before,
+#proximas::before {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--texto-suave, #93c4c2);
+}
+#painel-reserva::before {
+  content: 'Reserva';
+}
+#proximas::before {
+  content: 'Próximas';
+}
+
+#proximas,
+#painel-reserva {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+#proximas canvas,
+#painel-reserva canvas {
+  display: block;
+  max-width: 100%;
+}
+
 #placar {
   display: grid;
-  grid-template-columns: auto auto;
-  gap: 4px 10px;
+  grid-template-columns: 1fr;
+  gap: 2px;
   margin: 0;
+}
+
+#placar dt {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--texto-suave, #93c4c2);
 }
 
 #placar dd {
-  margin: 0;
+  margin: 0 0 8px;
+  font-family: var(--fonte-numeros, ui-monospace, monospace);
+  font-size: clamp(1.1rem, calc(var(--lateral) * 0.14), 1.8rem);
   font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
 }
 
-#telas {
-  position: absolute;
-  inset: 0;
+/* Ações: pausar e mudo, sempre à mão (acima das telas, para o mudo valer em todas). */
+#acoes {
+  grid-area: acoes;
+  position: relative;
+  z-index: 60; /* acima das telas (#telas, z-index 50) */
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.botao-acao {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  touch-action: manipulation;
+}
+
+.botao-acao svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* A pausa só existe com partida em andamento. */
+body:not([data-tela='jogando']):not([data-tela='pausa']) #botao-pausa {
+  visibility: hidden;
+}
+
+/* ------------------------------------------------------------------ botões de toque */
+
+#controles {
+  display: none;
+  flex: 0 0 auto;
+  gap: 8px;
+  grid-template-columns: 1fr 1fr 1.1fr 1.1fr;
+  grid-template-rows: 1fr 1fr;
+  grid-template-areas:
+    'esquerda direita  queda   girar'
+    'acelerar acelerar guardar girar';
+  height: clamp(118px, 20dvh, 176px);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+}
+
+/* Os botões de jogo só aparecem durante a partida; o espaço fica reservado (nada pula). */
+body:not([data-tela='jogando']) #controles {
+  visibility: hidden;
+}
+
+.botao-toque {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 0;
+  padding: 4px;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+
+.botao-toque svg {
+  width: clamp(22px, 5.5dvh, 34px);
+  height: clamp(22px, 5.5dvh, 34px);
   pointer-events: none;
+}
+
+.rotulo-toque {
+  font-size: 0.72rem;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.toque-esquerda { grid-area: esquerda; }
+.toque-direita { grid-area: direita; }
+.toque-acelerar { grid-area: acelerar; }
+.toque-queda { grid-area: queda; }
+.toque-guardar { grid-area: guardar; }
+.toque-girar { grid-area: girar; }
+
+/* ------------------------------------------------------------------ celular em pé */
+
+@media (orientation: portrait), (max-width: 640px) {
+  #app {
+    padding: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right))
+      max(6px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+  }
+
+  #jogo {
+    --lateral: clamp(70px, 20vw, 112px);
+    --colunas-laterais: 1;
+    grid-template-columns: calc(var(--celula) * 10) var(--lateral);
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas:
+      'poco acoes'
+      'poco reserva'
+      'poco info';
+    column-gap: 10px;
+  }
+
+  #acoes {
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  .botao-acao {
+    width: min(44px, calc((var(--lateral) - 4px) / 2));
+    height: 40px;
+  }
+
+  #painel-info {
+    gap: 8px;
+  }
+
+  #placar dd {
+    margin-bottom: 4px;
+  }
+
+  #controles {
+    display: grid;
+  }
+}
+
+/* Telas de toque em paisagem (tablet, celular deitado): botões embaixo. */
+@media (pointer: coarse) and (orientation: landscape) {
+  #controles {
+    display: grid;
+  }
+}
+
+/* Celular deitado (pouca altura): botões à direita, poço e colunas à esquerda. */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 540px) {
+  #app {
+    flex-direction: row;
+  }
+
+  #jogo {
+    --lateral: clamp(76px, 14vw, 140px);
+  }
+
+  #controles {
+    width: clamp(200px, 34vw, 300px);
+    height: auto;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr 1fr;
+    grid-template-areas:
+      'esquerda direita'
+      'acelerar queda'
+      'guardar  girar';
+  }
 }
