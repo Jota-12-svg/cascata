@@ -9,7 +9,7 @@ No ar em: <https://jota-12-svg.github.io/cascata/>
 
 ## Como rodar
 
-Requer Node 20 ou mais novo.
+Requer Node 22.12 ou mais novo (o Vitest 5 pede `^22.12 || ^24 || >=26`).
 
 ```bash
 npm ci            # instala as dependências exatas do package-lock.json
@@ -162,6 +162,7 @@ o passo de queda traz também as células que desceram (`caindo`).
 | `src/logica/` | regras puras: poço, formas, sorteio, partida, cascata |
 | `src/desenho/` | desenho no Canvas 2D e tema visual |
 | `src/entrada/` | teclado e botões de toque |
+| `src/celular.ts`, `src/layout.ts`, `src/layout.css` | botões na tela, layout responsivo e ligação do som |
 | `src/som/` | efeitos sonoros gerados por código e mudo |
 | `src/telas/`, `src/fluxo.ts`, `src/recordes.ts` | telas, pausa e recordes |
 | `src/main.ts` | laço do navegador que liga tudo |
