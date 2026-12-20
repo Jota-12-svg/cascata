@@ -8,6 +8,7 @@
  */
 
 const MAX_PARTICULAS = 160;
+const FONTE_ROTULO = 'ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif';
 const MAX_ROTULOS = 4;
 
 function novoCanvas(l: number, a: number): HTMLCanvasElement {
@@ -179,6 +180,8 @@ interface Rotulo {
   vida: number;
   duracao: number;
   escala: number;
+  /** Tamanho da fonte em px, calculado no primeiro quadro (cabe na largura do poço). */
+  tam: number;
 }
 
 export class Efeitos {
@@ -192,7 +195,7 @@ export class Efeitos {
       this.particulas.push({ viva: false, x: 0, y: 0, vx: 0, vy: 0, vida: 0, duracao: 1, escala: 1 });
     }
     for (let i = 0; i < MAX_ROTULOS; i++) {
-      this.rotulos.push({ vivo: false, texto: '', subtexto: '', x: 0, y: 0, vida: 0, duracao: 1, escala: 1 });
+      this.rotulos.push({ vivo: false, texto: '', subtexto: '', x: 0, y: 0, vida: 0, duracao: 1, escala: 1, tam: 0 });
     }
   }
 
@@ -243,6 +246,8 @@ export class Efeitos {
 
   /** Rótulo flutuante do elo, por exemplo "Corrente ×3". */
   rotulo(texto: string, subtexto: string, x: number, y: number, escala: number): void {
+    // O rótulo novo manda: os anteriores somem depressa para não encavalar.
+    for (const q of this.rotulos) if (q.vivo) q.vida = Math.min(q.vida, 160);
     let r = this.rotulos.find((q) => !q.vivo);
     if (!r) {
       r = this.rotulos.reduce((a, b) => (a.vida < b.vida ? a : b));
@@ -255,6 +260,7 @@ export class Efeitos {
     r.duracao = 1300;
     r.vida = r.duracao;
     r.escala = escala;
+    r.tam = 0;
   }
 
   atualizar(dt: number, cel: number): void {
@@ -292,14 +298,22 @@ export class Efeitos {
     for (const r of this.rotulos) {
       if (!r.vivo) continue;
       const t = 1 - r.vida / r.duracao; // 0 → 1
-      const entrada = Math.min(1, t / 0.15);
+      const entrada = Math.min(1, t / 0.06);
       const saida = t > 0.7 ? 1 - (t - 0.7) / 0.3 : 1;
       ctx.globalAlpha = Math.max(0, Math.min(entrada, saida));
-      const tam = Math.round(cel * 0.95 * r.escala * (0.8 + 0.2 * entrada));
-      const x = Math.min(Math.max(r.x, tam * 2.2), largura - tam * 2.2);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.font = `800 ${tam}px ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif`;
+      if (!r.tam) {
+        // Fonte do tamanho da célula, reduzida se o texto não couber em 90% da largura.
+        let base = cel * 0.95 * r.escala;
+        ctx.font = `800 ${Math.round(base)}px ${FONTE_ROTULO}`;
+        const w = ctx.measureText(r.texto).width;
+        if (w > largura * 0.9) base *= (largura * 0.9) / w;
+        r.tam = base;
+      }
+      const tam = Math.round(r.tam * (0.85 + 0.15 * entrada));
+      const x = largura / 2;
+      ctx.font = `800 ${tam}px ${FONTE_ROTULO}`;
       ctx.lineWidth = Math.max(2, tam * 0.16);
       ctx.strokeStyle = 'rgba(3, 22, 31, 0.9)';
       ctx.strokeText(r.texto, x, r.y);
@@ -307,7 +321,7 @@ export class Efeitos {
       ctx.fillText(r.texto, x, r.y);
       if (r.subtexto) {
         const sub = Math.round(tam * 0.5);
-        ctx.font = `700 ${sub}px ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif`;
+        ctx.font = `700 ${sub}px ${FONTE_ROTULO}`;
         ctx.lineWidth = Math.max(2, sub * 0.2);
         ctx.strokeText(r.subtexto, x, r.y + tam * 0.85);
         ctx.fillStyle = '#e8fbf8';

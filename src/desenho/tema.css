@@ -59,6 +59,30 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Barras de rolagem no tema (ex.: texto do "Como jogar").
+   scrollbar-color: Firefox e Chrome/Edge atuais; ::-webkit-scrollbar: Safari. */
+:root {
+  scrollbar-color: var(--agua-escura) rgba(4, 31, 42, 0.6);
+  scrollbar-width: thin;
+}
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(4, 31, 42, 0.6);
+  border-radius: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--agua-escura);
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--agua);
+}
+
 /* Título "Cascata": água em degradê. */
 .cascata-titulo {
   font-family: var(--fonte-titulo);

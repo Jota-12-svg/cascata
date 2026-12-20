@@ -53,6 +53,14 @@ export interface VistaPoco {
 
 const DPR_MAXIMO = 2;
 
+export interface OpcoesDesenhoPoco {
+  /**
+   * Primeira linha do poço a mostrar (padrão 0 = o poço inteiro). Ex.: a demonstração do
+   * "Como jogar" mostra só as últimas 7 linhas com `primeiraLinha: LINHAS - 7`.
+   */
+  primeiraLinha?: number;
+}
+
 function prefereMenosMovimento(): boolean {
   return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
@@ -76,8 +84,18 @@ export class DesenhoPoco {
   private passoAnunciado = -1;
   private readonly menosMovimento = prefereMenosMovimento();
   private observador: ResizeObserver | null = null;
+  private aoRedimensionarJanela: (() => void) | null = null;
+  /** Primeira linha mostrada e quantas linhas aparecem. */
+  private readonly topo: number;
+  private readonly visiveis: number;
 
-  constructor(private readonly canvas: HTMLCanvasElement) {
+  /** Não liga nenhum ouvinte global: para acompanhar o tamanho, chame `acompanharTamanho()`. */
+  constructor(
+    private readonly canvas: HTMLCanvasElement,
+    opcoes: OpcoesDesenhoPoco = {},
+  ) {
+    this.topo = Math.min(LINHAS - 1, Math.max(0, Math.floor(opcoes.primeiraLinha ?? 0)));
+    this.visiveis = LINHAS - this.topo;
     const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) throw new Error('Canvas 2D indisponível.');
     this.ctx = ctx;
@@ -99,22 +117,32 @@ export class DesenhoPoco {
       this.observador = new ResizeObserver(ajustar);
       this.observador.observe(pai);
     } else {
+      this.aoRedimensionarJanela = ajustar;
       window.addEventListener('resize', ajustar);
     }
+  }
+
+  /** Desliga o acompanhamento de tamanho e apaga os efeitos (ex.: ao fechar uma tela). */
+  destruir(): void {
+    this.observador?.disconnect();
+    this.observador = null;
+    if (this.aoRedimensionarJanela) window.removeEventListener('resize', this.aoRedimensionarJanela);
+    this.aoRedimensionarJanela = null;
+    this.reiniciar();
   }
 
   /** Define o tamanho do poço a partir do espaço disponível, em px CSS. */
   redimensionar(larguraCss: number, alturaCss: number): void {
     if (larguraCss <= 0 || alturaCss <= 0) return;
     const dpr = Math.min(window.devicePixelRatio || 1, DPR_MAXIMO);
-    const celCss = Math.max(4, Math.floor(Math.min(larguraCss / COLUNAS, alturaCss / LINHAS)));
+    const celCss = Math.max(4, Math.floor(Math.min(larguraCss / COLUNAS, alturaCss / this.visiveis)));
     const cel = Math.max(4, Math.round(celCss * dpr));
     this.canvas.style.width = `${celCss * COLUNAS}px`;
-    this.canvas.style.height = `${celCss * LINHAS}px`;
+    this.canvas.style.height = `${celCss * this.visiveis}px`;
     if (cel === this.cel && this.canvas.width === cel * COLUNAS) return;
     this.cel = cel;
     this.canvas.width = cel * COLUNAS;
-    this.canvas.height = cel * LINHAS;
+    this.canvas.height = cel * this.visiveis;
     this.camada.width = this.canvas.width;
     this.camada.height = this.canvas.height;
     this.camadaCtx = this.camada.getContext('2d');
@@ -168,11 +196,11 @@ export class DesenhoPoco {
     if (v.peca) {
       if (v.sombra) {
         for (const [l, c] of v.sombra) {
-          if (l >= 0) desenharBloco(ctx, v.peca.forma, c * cel, l * cel, cel, 'sombra');
+          if (l >= this.topo) desenharBloco(ctx, v.peca.forma, c * cel, (l - this.topo) * cel, cel, 'sombra');
         }
       }
       for (const [l, c] of v.peca.celulas) {
-        if (l >= 0) desenharBloco(ctx, v.peca.forma, c * cel, l * cel, cel);
+        if (l >= this.topo) desenharBloco(ctx, v.peca.forma, c * cel, (l - this.topo) * cel, cel);
       }
     }
 
@@ -222,16 +250,17 @@ export class DesenhoPoco {
       chaves.fill(0);
       this.camadaValida = true;
     }
-    for (let l = 0; l < LINHAS; l++) {
+    for (let l = this.topo; l < LINHAS; l++) {
       const linha = poco[l];
+      const y = (l - this.topo) * cel;
       for (let c = 0; c < COLUNAS; c++) {
         const i = l * COLUNAS + c;
         const b = linha ? linha[c] : null;
         const chave = b && !animadas.has(i) ? b.peca * 128 + b.forma.charCodeAt(0) : 0;
         if (chave === chaves[i]) continue;
         chaves[i] = chave;
-        ctx.clearRect(c * cel, l * cel, cel, cel);
-        if (b && chave) desenharBloco(ctx, b.forma, c * cel, l * cel, cel);
+        ctx.clearRect(c * cel, y, cel, cel);
+        if (b && chave) desenharBloco(ctx, b.forma, c * cel, y, cel);
       }
     }
   }
@@ -245,7 +274,8 @@ export class DesenhoPoco {
       const b = poco[l]?.[c];
       if (!b) continue;
       const x = c * cel;
-      const y = (l + suave) * cel;
+      if (l + 1 < this.topo) continue;
+      const y = (l - this.topo + suave) * cel;
       // Rastro só acima do bloco mais alto de cada coluna que cai.
       if (!this.animadas.has((l - 1) * COLUNAS + c)) {
         ctx.drawImage(this.sprites.rastro, x, y - cel * 1.75);
@@ -261,21 +291,23 @@ export class DesenhoPoco {
     const largura = this.canvas.width;
     const encolhe = 1 - t;
     for (const l of linhas) {
+      if (l < this.topo) continue;
       const linha = poco[l];
+      const y = (l - this.topo) * cel;
       if (encolhe > 0.05 && linha) {
         const lado = cel * encolhe;
         const desloc = (cel - lado) / 2;
         ctx.globalAlpha = Math.min(1, encolhe * 1.4);
         for (let c = 0; c < COLUNAS; c++) {
           const b = linha[c];
-          if (b) desenharBloco(ctx, b.forma, c * cel + desloc, l * cel + desloc, lado);
+          if (b) desenharBloco(ctx, b.forma, c * cel + desloc, y + desloc, lado);
         }
         ctx.globalAlpha = 1;
       }
       const a = t < 0.25 ? t / 0.25 : 1 - (t - 0.25) / 0.75;
       ctx.globalAlpha = Math.max(0, a);
       const alturaFaixa = cel * (0.6 + 0.6 * t);
-      ctx.drawImage(this.sprites.espuma, 0, l * cel + (cel - alturaFaixa) / 2, largura, alturaFaixa);
+      ctx.drawImage(this.sprites.espuma, 0, y + (cel - alturaFaixa) / 2, largura, alturaFaixa);
       ctx.globalAlpha = 1;
     }
   }
@@ -287,20 +319,27 @@ export class DesenhoPoco {
     for (const [l, c] of caindo) base.set(c, Math.max(base.get(c) ?? -1, l));
     let n = 0;
     for (const [c, l] of base) {
-      if (n++ % 2 === 0) this.efeitos.pingo(c * cel + cel / 2, (l + 1) * cel, cel);
+      if (n++ % 2 === 0 && l + 1 >= this.topo) this.efeitos.pingo(c * cel + cel / 2, (l + 1 - this.topo) * cel, cel);
     }
   }
 
   private mostrarElo(elo: number, multiplicador: number, linhas: readonly number[], pontos: number): void {
     const cel = this.cel;
     const largura = this.canvas.width;
+    const altura = this.canvas.height;
     const forca = Math.max(1, elo);
     if (!this.menosMovimento) {
-      for (const l of linhas) this.efeitos.respingoLinha(l * cel + cel / 2, largura, cel, forca);
+      for (const l of linhas) {
+        if (l >= this.topo) this.efeitos.respingoLinha((l - this.topo) * cel + cel / 2, largura, cel, forca);
+      }
     }
     this.brilho = Math.min(1, 0.35 + 0.2 * forca);
-    const linhaMedia = linhas.length ? linhas.reduce((a, b) => a + b, 0) / linhas.length : LINHAS / 2;
-    const y = Math.max(cel * 1.5, linhaMedia * cel);
+    // O rótulo fica logo ACIMA das linhas que somem (sem cobrir a espuma) e sempre dentro
+    // do poço, com espaço para a segunda linha de texto.
+    const maisAlta = linhas.length ? Math.min(...linhas) : LINHAS - this.visiveis / 2;
+    const tam = cel * 0.95;
+    const yIdeal = (maisAlta - this.topo) * cel - tam * 1.1;
+    const y = Math.min(Math.max(yIdeal, tam * 0.8), altura - tam * 1.6);
     const textoPontos = `+${pontos.toLocaleString('pt-BR')}`;
     if (elo >= 2) {
       this.efeitos.rotulo(`Corrente ×${multiplicador}`, `elo ${elo} · ${textoPontos}`, largura / 2, y, 1 + 0.12 * Math.min(4, elo - 2));
